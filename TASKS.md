@@ -5,7 +5,7 @@ Each brief is self-contained. Read `ARCHITECTURE.md` (the section named in the b
 ## Rules for every brief
 
 - **Ownership.** Only touch the files your brief owns. `shared/`, `ARCHITECTURE.md`, `TASKS.md`, `tsconfig.base.json`, `.gitignore` and `mockup/` are read-only. If the contract looks wrong or is missing something, stop and report it to the lead with a proposed change. Never work around it locally.
-- **Python** is `C:\Users\junyu\Local\lepak\.venv\Scripts\python.exe` (3.14.0). Install your requirements into it. No conda.
+- **Python** is `.venv\Scripts\python.exe` (3.14.0). Install your requirements into it. No conda.
 - **Node** is 24.16, npm 12.1. Each npm package keeps its own lockfile.
 - **No commits, no deploys, no Claude co-author lines anywhere.** No long downloads or GPU work unless the user OKs it. The OSM download in brief A is user-gated, see below.
 - **Hand back:** a short report with what was built, the commands you ran and their real output (tests, sizes, timings), what's untested, and any contract questions.

@@ -413,7 +413,7 @@ Why not static-only: the OneMap token needs an account email and password, and O
 
 Only `.env.example` files are committed.
 
-### Commands (Windows; `PY` = `C:\Users\junyu\Local\lepak\.venv\Scripts\python.exe`)
+### Commands (Windows; `PY` = `.venv\Scripts\python.exe`)
 
 ```
 PY -m pip install -r pipeline\requirements.txt -r backend\requirements.txt   (repo root, once)
