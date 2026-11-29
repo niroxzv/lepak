@@ -10,7 +10,7 @@ import { openUrl } from "../lib/google.ts";
 import { nearestPlace } from "../lib/places.ts";
 import { decodeGroup, shareUrl } from "../lib/share.ts";
 import type { Theme } from "../theme/mapTheme.ts";
-import { get, set } from "./store.ts";
+import { get, set, useStore } from "./store.ts";
 import type { AppState, Friend, PlaceRef, ResultView } from "./store.ts";
 
 let engine: EngineClient | null = null;
@@ -117,6 +117,16 @@ export async function init(opts: { guest?: boolean } = {}) {
   } catch (e) {
     set({ phase: "error", error: e instanceof Error ? e.message : String(e) });
   }
+}
+
+// ---------------------------------------------------------------- guest view
+/** A guest who joined sees the whole group and the same search. Not persisted: the guest's own saved group stays as it was. */
+export function showGuestGroup(members: { name: string; label: string; lat: number; lon: number }[], kinds: VenueCategory[]) {
+  resetResult();
+  set({ rule: "fair", kinds, demo: false, friends: members.map((m) => mk(m.name, { label: m.label, lat: m.lat, lon: m.lon, source: "search" })) });
+  if (members.length < 2) return;
+  if (get().engineReady) { void run(); return; }
+  const off = useStore.subscribe((s) => { if (s.engineReady) { off(); void run(); } });
 }
 
 // ---------------------------------------------------------------- theme

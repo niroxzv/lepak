@@ -1,6 +1,7 @@
 import type {
   AcceptFriendResponse, ApiError, CreateGroupRequest, Friend, FriendCodeResponse, Group, GroupSummary,
   JoinInfo, JoinRequest, JoinResponse, MeResponse, OkResponse, Place, UpdateGroupRequest,
+  GuestGroup,
 } from "@shared/api.ts";
 import { ApiFailure } from "../lib/api.ts";
 
@@ -46,6 +47,8 @@ export const getJoin = (code: string) => call<JoinInfo>("GET", join(code));
 export const postJoin = (code: string, body: JoinRequest) => call<JoinResponse>("POST", join(code), body);
 export const putJoin = (code: string, memberId: string, token: string, body: JoinRequest) =>
   call<OkResponse>("PUT", `${join(code)}/${encodeURIComponent(memberId)}`, body, { "X-Member-Token": token });
+export const getGuestGroup = (code: string, memberId: string, token: string) =>
+  call<GuestGroup>("GET", `${join(code)}/${encodeURIComponent(memberId)}`, undefined, { "X-Member-Token": token });
 export const deleteJoin = (code: string, memberId: string, token: string) =>
   call<OkResponse>("DELETE", `${join(code)}/${encodeURIComponent(memberId)}`, undefined, { "X-Member-Token": token });
 

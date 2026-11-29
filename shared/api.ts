@@ -155,7 +155,7 @@ export interface GroupSummary {
   updatedAt: number;
 }
 
-/** GET /api/join/:code (no login) -> 200 JoinInfo | 404. Other members' coordinates are never exposed. */
+/** GET /api/join/:code (no login) -> 200 JoinInfo | 404. Names only: places are shown only to members who joined (GuestGroup). */
 export interface JoinInfo {
   groupName: string;
   ownerName: string;
@@ -169,6 +169,17 @@ export interface JoinRequest {
   label: string;
   lat: number;
   lon: number;
+}
+
+/**
+ * GET /api/join/:code/:memberId (header X-Member-Token) -> 200 GuestGroup | 404.
+ * Only someone who has joined gets everyone's places, so they can see the same spot as the owner.
+ */
+export interface GuestGroup {
+  groupName: string;
+  ownerName: string;
+  kinds: VenueCategory[];
+  members: { id: string; name: string; label: string; lat: number; lon: number; you: boolean }[];
 }
 
 /** Keep memberToken (e.g. localStorage); send it as header X-Member-Token to PUT/DELETE /api/join/:code/:memberId. */

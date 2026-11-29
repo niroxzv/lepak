@@ -344,6 +344,29 @@ describe("guest links", () => {
     expect((await api(join, "GET", "/x", env, { params: code })).body.members).toHaveLength(2);
   });
 
+  it("only a joined guest gets the whole group, with places and kinds", async () => {
+    const { code } = await setup();
+    const joined = (await api(join, "POST", "/x", env, { params: code, body: { name: "Gus", label: "Bedok", lat: 1.324, lon: 103.93 } })).body;
+    const target = { ...code, memberId: joined.memberId };
+    // no token, a wrong token, or another code's member: 404, nothing leaks
+    expect((await api(guest, "GET", "/x", env, { params: target })).res.status).toBe(404);
+    const wrong = await api(guest, "GET", "/x", env, { params: target, headers: { "x-member-token": "A".repeat(43) } });
+    expect(wrong.res.status).toBe(404);
+    expect(wrong.text).not.toMatch(/lat|Bedok/);
+    const r = await api(guest, "GET", "/x", env, { params: target, headers: { "x-member-token": joined.memberToken } });
+    expect(r.res.status).toBe(200);
+    expect(r.body.groupName).toBe("Lunch");
+    expect(r.body.ownerName).toBe("Ann");
+    expect(Array.isArray(r.body.kinds)).toBe(true);
+    expect(r.body.members).toHaveLength(3);
+    expect(r.body.members[2]).toEqual({ id: joined.memberId, name: "Gus", label: "Bedok", lat: 1.324, lon: 103.93, you: true });
+    expect(r.body.members.filter((m: { you: boolean }) => m.you)).toHaveLength(1);
+    expect(typeof r.body.members[0].lat).toBe("number");
+    // after leaving, the token no longer opens the group
+    await api(guest, "DELETE", "/x", env, { params: target, headers: { "x-member-token": joined.memberToken } });
+    expect((await api(guest, "GET", "/x", env, { params: target, headers: { "x-member-token": joined.memberToken } })).res.status).toBe(404);
+  });
+
   it("a signed-in guest is linked to their account and becomes the owner's friend", async () => {
     const { a, g, code } = await setup();
     const b = await login(env, key, "s2", "Ben");

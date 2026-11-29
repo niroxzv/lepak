@@ -346,3 +346,13 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 /* long place names get "…" instead of running into the minutes */
 .who{grid-template-columns:minmax(0,1fr)}
 .friend .place,.friend .name,.friend input{min-width:0;max-width:100%}
+
+/* guest's view of the group they joined */
+.gb-switch.as-static{cursor:default}
+.gb-switch.as-static:hover{background:none}
+.friend.you .name{font-weight:700}
+.guest-acts{display:flex;align-items:center;gap:14px;margin-top:12px}
+.guest-acts .ghost{height:36px;padding:0 14px}
+.linkish{appearance:none;background:none;border:0;padding:0;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.linkish:hover{color:var(--ink)}
+.guest-rule{margin:0 0 10px}
