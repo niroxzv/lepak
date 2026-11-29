@@ -1,0 +1,24 @@
+# Cloudflare Pages project config (Pages Functions live in ./functions). Owned by brief D.
+name = "lepak"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+# Non-secret defaults. ONEMAP_EMAIL and ONEMAP_PASSWORD are SECRETS: set them in the Cloudflare dashboard
+# (Settings > Variables and Secrets, type "Secret") and in .dev.vars locally. Never put them here.
+[vars]
+CACHE_TTL_S = "86400"
+RATE_PER_MIN = "30"
+GLOBAL_PER_MIN = "200"
+# Google Identity Services web client id (public value, not a secret). Used to check the `aud` of ID tokens.
+GOOGLE_CLIENT_ID = "434330015492-f6k256jlecdsdjc50fvunsuben0a5189.apps.googleusercontent.com"
+SESSION_DAYS = "30"
+WRITE_PER_MIN = "30"
+# ALLOWED_ORIGINS is only for local dev, where Vite runs on another origin. Leave unset in production.
+
+# Groups, accounts, guests and friends (free D1 plan). Schema: migrations/. Apply with
+# `wrangler d1 migrations apply lepak-db --local` (dev) or `--remote` (live).
+[[d1_databases]]
+binding = "DB"
+database_name = "lepak-db"
+database_id = "220b2e3e-4ac9-44de-adb3-796242474b24"
+migrations_dir = "migrations"

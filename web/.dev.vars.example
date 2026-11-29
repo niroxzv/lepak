@@ -1,0 +1,7 @@
+# Copy to .dev.vars (git-ignore it!) for `wrangler pages dev`. Names only: never commit real values.
+ONEMAP_EMAIL=
+ONEMAP_PASSWORD=
+ALLOWED_ORIGINS=
+RATE_PER_MIN=
+GLOBAL_PER_MIN=
+CACHE_TTL_S=

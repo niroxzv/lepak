@@ -1,0 +1,37 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+coverage/
+
+# Pipeline: raw downloads and osmnx cache (re-creatable). Built outputs in web/public/data/ ARE committed.
+data/raw/*
+!data/raw/.gitkeep
+cache/
+pipeline/out/
+
+# Engine: large generated reference cases on the real graph (small synthetic fixtures are committed)
+engine/fixtures/real/
+
+# Secrets and local env
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Cloudflare local secrets
+.dev.vars
+.wrangler/

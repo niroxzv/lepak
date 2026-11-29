@@ -1,0 +1,5 @@
+:root{--font:"Archivo",system-ui,sans-serif}
+[data-theme=dark]{--bg:#0C0D0F;--surface:#141518;--surface-2:#1C1D21;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.16);
+  --ink:#F2F2EF;--muted:#8A8D94;--btn:#F2F2EF;--btn-ink:#0C0D0F;--halo:#17181B;--shadow:0 12px 40px rgba(0,0,0,.45)}
+[data-theme=light]{--bg:#F5F5F3;--surface:#FFFFFF;--surface-2:#F1F1EE;--line:rgba(0,0,0,.08);--line-2:rgba(0,0,0,.16);
+  --ink:#141414;--muted:#6C6E73;--btn:#141414;--btn-ink:#FFFFFF;--halo:#E9E9E6;--shadow:0 12px 40px rgba(20,20,20,.12)}

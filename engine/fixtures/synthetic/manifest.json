@@ -1,0 +1,49 @@
+{
+ "format": 1,
+ "buildId": 1700000000,
+ "builtAt": "2026-11-28T00:00:00Z",
+ "osmDataAt": "2026-11-28T00:00:00Z",
+ "attribution": "Synthetic test data (no OpenStreetMap)",
+ "licence": "CC0-1.0",
+ "bbox": {
+  "minX": 5888,
+  "minY": 2886,
+  "maxX": 55110,
+  "maxY": 32106
+ },
+ "counts": {
+  "nodes": 4176,
+  "arcs": 13794,
+  "segs": 7257,
+  "points": 17421,
+  "venues": 52,
+  "places": 18
+ },
+ "files": {
+  "graph": {
+   "path": "graph.b48defd7.bin.gz",
+   "bytes": 87285,
+   "sha256": "b48defd786466d9e1cac0a1040e29094473d08c3535d592d88b889cf0d129299"
+  },
+  "roads": {
+   "path": "roads.27a195a3.bin.gz",
+   "bytes": 53890,
+   "sha256": "27a195a3728a8224fbf09e03c576f9326e7a96fddc1250c7e859065c9555231d"
+  },
+  "basemap": {
+   "path": "basemap.724bf895.json",
+   "bytes": 1821,
+   "sha256": "724bf8954fd34f7102f25cc7b3fe8d15160cacc33f0609fe14085536f27c38be"
+  },
+  "venues": {
+   "path": "venues.21b67415.json",
+   "bytes": 2917,
+   "sha256": "21b67415f4ef69e54e7e1d073f85dcb150bc6ec06bf074ead9f3eddf2c8bb361"
+  },
+  "places": {
+   "path": "places.9773b4ad.json",
+   "bytes": 510,
+   "sha256": "9773b4adc1d0ba30592522d5f9791b2a9989c0b78a5a86c37d486126c4adef80"
+  }
+ }
+}

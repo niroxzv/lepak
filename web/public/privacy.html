@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy · lepak</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="What lepak stores, why, and how to delete it.">
+<style>
+  :root{color-scheme:light dark;--ink:#1A1B1E;--muted:#5F6368;--bg:#F6F6F4;--line:#E2E2DE}
+  @media (prefers-color-scheme:dark){:root{--ink:#ECECEE;--muted:#A0A3AA;--bg:#141518;--line:#2A2C31}}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+  main{max-width:640px;margin:0 auto;padding:40px 20px 64px}
+  a{color:inherit}
+  .brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:20px;letter-spacing:-.03em;text-decoration:none}
+  h1{font-size:34px;line-height:1.1;margin:28px 0 4px}
+  h2{font-size:19px;margin:32px 0 6px}
+  p,li{color:var(--ink)}
+  .date{color:var(--muted);margin:0 0 20px}
+  ul{padding-left:20px}
+  li{margin:4px 0}
+  hr{border:0;border-top:1px solid var(--line);margin:32px 0}
+</style>
+</head>
+<body>
+<main>
+  <a class="brand" href="/">
+    <svg width="24" height="24" viewBox="0 0 32 32" aria-hidden="true"><path d="M8.5 9 16 16M23.5 8.5 16 16M8.5 23.5 16 16M23.5 23.5 16 16" stroke="currentColor" stroke-opacity=".6" stroke-width="2.4" stroke-linecap="round"/><circle cx="8.5" cy="9" r="4" fill="#FF6B5E"/><circle cx="23.5" cy="8.5" r="4" fill="#5CC8FF"/><circle cx="8.5" cy="23.5" r="4" fill="#37F2A6"/><circle cx="23.5" cy="23.5" r="4" fill="#D46BFF"/><circle cx="16" cy="16" r="4.6" fill="currentColor"/></svg>
+    lepak
+  </a>
+  <h1>Privacy</h1>
+  <p class="date">Last updated 29 November 2026</p>
+
+  <p>Lepak helps a group of friends in Singapore find a fair place to meet. This page explains what it stores, why, and how to delete it. Lepak is a small personal project: there are no ads, no tracking and no analytics, and nothing is sold or shared for marketing.</p>
+
+  <h2>Without signing in</h2>
+  <p>You can use lepak without an account. The names and places you type stay in your browser (local storage), and the meeting-spot search runs on your own device. Nothing about your group is saved on our server.</p>
+  <p>When you search for an address or postal code, the text you type is sent through our server to OneMap (Singapore Land Authority) to find the place. Search results may be cached for up to a day so repeat searches are faster. The map in the result card is loaded from OneMap, and "Open in Google Maps" opens Google Maps.</p>
+
+  <h2>If you sign in with Google</h2>
+  <p>Google's sign-in button is loaded from Google only when you open the sign-in card. After you sign in, Google tells us your name, email address and profile picture. We use them only to know it's you and to show your name and picture in the app. Your email is never shown to anyone else.</p>
+  <p>We then store:</p>
+  <ul>
+    <li>your account (name, email, picture), and your home place if you choose to set one;</li>
+    <li>the groups you save: their names, the meeting-place types you picked, and each person's name and place;</li>
+    <li>your friends on lepak (people who accepted your friend link, or whose link you accepted);</li>
+    <li>a sign-in session, kept with a single cookie that only our site can read. It lasts 30 days or until you sign out.</li>
+  </ul>
+  <p>Your friends on lepak can see your name, picture and home place (if set), so they can add you to a group in one tap. Nobody else can.</p>
+
+  <h2>Guest links</h2>
+  <p>If someone sends you a guest link, you can add yourself to their group by typing a name and a place, without an account. That name and place are saved in their group, and only the group's owner sees your place. Other guests only see names. Your browser keeps a small key so you can change your place or remove yourself later from the same device.</p>
+  <p>If you're signed in to lepak when you join with a link, your entry is linked to your account and you and the group's owner become friends on lepak, so either of you can add the other to a group in one tap next time.</p>
+
+  <h2>Where it's kept</h2>
+  <p>Lepak runs on Cloudflare (Cloudflare Pages and the Cloudflare D1 database, Asia-Pacific region). Data is sent over HTTPS. Sign-in codes are stored only as one-way hashes.</p>
+
+  <h2>Deleting your data</h2>
+  <ul>
+    <li>Delete a saved group in <b>My groups</b>.</li>
+    <li>Remove yourself from a group you joined by link with <b>Remove me</b> on the guest page.</li>
+    <li>Delete everything with <b>Delete account</b> in the menu under your picture. This removes your account, sessions, saved groups and friendships straight away. If someone else added you to their group, your name and place in their group stay with them, unlinked from your account.</li>
+    <li>Data you keep only in your browser can be cleared by clearing this site's data in your browser settings.</li>
+  </ul>
+  <p>You can also remove lepak's access to your Google account at any time from your Google Account settings, under third-party connections.</p>
+
+  <h2>Changes</h2>
+  <p>If this page changes, the date at the top will change too.</p>
+  <hr>
+  <p><a href="/">Back to lepak</a></p>
+</main>
+</body>
+</html>

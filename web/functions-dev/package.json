@@ -1,0 +1,17 @@
+{
+  "name": "lepak-functions",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Cloudflare Pages Functions for Lepak (OneMap search proxy). Lives outside web/functions/ because Cloudflare Pages turns every file in that folder into a route.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261128.1",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.169.0"
+  }
+}
