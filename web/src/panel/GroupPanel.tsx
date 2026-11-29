@@ -8,7 +8,6 @@ import { AddSomeone, GroupBox } from "./GroupBox.tsx";
 
 export function GroupPanel() {
   const friends = useStore((s) => s.friends);
-  const demo = useStore((s) => s.demo);
   const kinds = useStore((s) => s.kinds);
   const rule = useStore((s) => s.rule);
   const theme = useStore((s) => s.theme);
@@ -24,14 +23,9 @@ export function GroupPanel() {
       <div className="sec">
         <div className="sec-head">
           <h2>
-            Who's coming<span className="n">{friends.length} of 6</span>
+            Friend locations<span className="n">{friends.length} of 6</span>
           </h2>
         </div>
-        {demo && (
-          <p className="howto">
-            Example friends. Swap in your own names and places, then press Find our spot.
-          </p>
-        )}
         <ul className="friends">
           {friends.map((f, i) => (
             <li key={f.id} className={`friend${placing === f.id ? " active" : ""}`} style={{ ["--c" as string]: C[i] }}>
@@ -83,15 +77,13 @@ export function GroupPanel() {
         {kinds.length === 0 && <p className="hint">No place type picked, so we'll find a spot on the road.</p>}
       </div>
       <div className="sec">
-        <p className="label">What matters most?</p>
+        <p className="label">Pick by</p>
         <div className="rule" role="radiogroup" aria-label="What matters most">
           <button type="button" role="radio" aria-checked={rule === "fair"} onClick={() => setRule("fair")}>
-            <b>Fair for everyone</b>
-            <small>Nobody travels much longer than the rest</small>
+            <b>Fairest</b>
           </button>
           <button type="button" role="radio" aria-checked={rule === "total"} onClick={() => setRule("total")}>
             <b>Least travel</b>
-            <small>Shortest trips when you add them all up</small>
           </button>
         </div>
       </div>

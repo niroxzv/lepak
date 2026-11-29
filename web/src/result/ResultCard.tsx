@@ -18,13 +18,13 @@ export function Headline() {
   let h = "Where should we meet?";
   let c1: ReactNode = null;
   if (phase === "loading") {
-    h = "Loading Singapore's roads…";
+    h = "Loading…";
     c1 = <b>{pct}%</b>;
   } else if (phase === "error") {
     h = "Couldn't load the map";
     c1 = error;
   } else if (phase === "searching" || phase === "animating") {
-    h = "Finding your spot…";
+    h = "Finding a spot…";
     c1 = (
       <>
         <b id="cnt">0</b> roads checked
@@ -80,8 +80,6 @@ export function ResultCard() {
   const r = result;
   const spot = r?.msg.spot;
   const venue = r?.msg.venue;
-  const fair = r?.msg.rule === "fair";
-  const rule = fair ? "Nobody travels much longer than anyone else." : "The least travel when you add up everyone's trips.";
   return (
     <section className={`card${open && r ? " show" : ""}`} id="card" ref={card} aria-live="polite" aria-labelledby="ctitle">
       <button className="icon close" type="button" aria-label="Close" onClick={closeCard}>
@@ -91,14 +89,11 @@ export function ResultCard() {
         <>
           <div className="top">
             <h2 id="ctitle">{venue?.name ?? r.area}</h2>
-            <p className="sub">
-              {venue && `${KIND_LABEL[venue.cat] ?? venue.cat} in ${r.area}. `}
-              <span className="why">{rule}</span>
-            </p>
+            {venue && <p className="sub">{KIND_LABEL[venue.cat] ?? venue.cat} in {r.area}</p>}
           </div>
           <div className="stats">
-            <div><b>{Math.round(r.longestMin)} min</b>longest trip</div>
-            <div><b>{Math.round(r.totalMin)} min</b>total travel</div>
+            <div><b>{Math.round(r.longestMin)} min</b>longest drive</div>
+            <div><b>{Math.round(r.totalMin)} min</b>all drives</div>
           </div>
           <MapPreview result={r} />
           <div className="actions">
@@ -107,7 +102,7 @@ export function ResultCard() {
           </div>
           {r.msg.alternatives.length > 0 && (
             <details className="alts" open={innerWidth > 760}>
-              <summary>{r.msg.alternatives.length} more {r.msg.alternatives.length === 1 ? "spot" : "spots"} nearby</summary>
+              <summary>More spots</summary>
               <ul>
                 {r.msg.alternatives.map((a) => {
                   const [lon, lat] = xyToLonLat(a.x, a.y);
@@ -115,7 +110,7 @@ export function ResultCard() {
                     <li key={a.id}>
                       <a href={openUrl(lat, lon)} target="_blank" rel="noopener">
                         <b>{a.name}</b>
-                        <span>{KIND_LABEL[a.cat] ?? a.cat}, longest trip {Math.round(a.maxDs / 600)} min</span>
+                        <span>{KIND_LABEL[a.cat] ?? a.cat}, {Math.round(a.maxDs / 600)} min</span>
                       </a>
                     </li>
                   );
@@ -123,7 +118,6 @@ export function ResultCard() {
               </ul>
             </details>
           )}
-          <p className="fine">Drive times with no traffic, not public transport.</p>
         </>
       )}
     </section>

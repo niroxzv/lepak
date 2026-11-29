@@ -3,7 +3,7 @@ import type { GuestGroup, JoinInfo } from "@shared/api.ts";
 import { deleteJoin, getGuestGroup, getJoin, postJoin, putJoin } from "../account/api.ts";
 import { ApiFailure } from "../lib/api.ts";
 import { PlaceField } from "../panel/PlaceField.tsx";
-import { Headline, KIND_LABEL, ResultCard } from "../result/ResultCard.tsx";
+import { Headline, ResultCard } from "../result/ResultCard.tsx";
 import { run, showGuestGroup } from "../state/actions.ts";
 import { useStore, type PlaceRef } from "../state/store.ts";
 import { PALETTE } from "../theme/mapTheme.ts";
@@ -156,14 +156,13 @@ export function GuestPage({ code }: { code: string }) {
     body = (
       <form onSubmit={(e) => void submit(e)}>
         <h1>{owner} invited you to lepak</h1>
-        <p className="lead">Add your place and we'll find a spot that's fair for everyone.</p>
         <Names info={info} />
         <label className="field">
           <span>Your name</span>
           <input value={name} maxLength={14} autoComplete="given-name" onChange={(e) => setName(e.target.value)} />
         </label>
         <div className="field">
-          <span>Where are you coming from?</span>
+          <span>Where you live</span>
           <div className="friend">
             <PlaceField friend={{ id: "guest", name: name || "you", place }} onPick={(p) => { setPlace(p); return true; }} empty="Choose a place" />
           </div>
@@ -188,8 +187,6 @@ function GuestPanel(p: { group: GuestGroup; owner: string; busy: boolean; msg: s
   const result = useStore((s) => s.result);
   const C = PALETTE[theme];
   const running = phase === "loading" || phase === "searching" || phase === "animating" || phase === "error";
-  const kinds = p.group.kinds.map((k) => KIND_LABEL[k] ?? k);
-  const kindText = kinds.length ? kinds.join(" or ").toLowerCase() : "spot on the road";
   return (
     <aside className="panel" aria-label="Who's coming">
       <div className="gbox saved">
@@ -197,12 +194,12 @@ function GuestPanel(p: { group: GuestGroup; owner: string; busy: boolean; msg: s
           <span className="gb-label">Group</span>
           <span className="gb-name">{p.group.groupName}</span>
         </div>
-        <p className="gb-status">{p.owner} invited you. Only people with the link can see this.</p>
+        <p className="gb-status">From {p.owner}</p>
       </div>
       <div className="sec">
         <div className="sec-head">
           <h2>
-            Who's coming<span className="n">{p.group.members.length} of 6</span>
+            Friend locations<span className="n">{p.group.members.length} of 6</span>
           </h2>
         </div>
         <ul className="friends">
@@ -219,7 +216,7 @@ function GuestPanel(p: { group: GuestGroup; owner: string; busy: boolean; msg: s
             </li>
           ))}
         </ul>
-        {p.group.members.length < 2 && <p className="hint">The spot shows up once one more person has joined.</p>}
+        {p.group.members.length < 2 && <p className="hint">Waiting for one more person.</p>}
         <div className="guest-acts">
           <button className="ghost" type="button" onClick={p.onChange}>Change my place</button>
           <button className="linkish" type="button" disabled={p.busy} onClick={p.onLeave}>Remove me</button>
@@ -227,9 +224,8 @@ function GuestPanel(p: { group: GuestGroup; owner: string; busy: boolean; msg: s
         {p.msg && <p className="hint err" role="alert">{p.msg}</p>}
       </div>
       <div className="sec">
-        <p className="hint guest-rule">Meeting at a {kindText}, fair for everyone. {p.owner} picks the final spot.</p>
         <button className="go" type="button" disabled={running || p.group.members.length < 2} onClick={() => void run()}>
-          {phase === "searching" || phase === "animating" ? "Finding…" : "Find our spot again"}
+          {phase === "searching" || phase === "animating" ? "Finding…" : "Find our spot"}
         </button>
       </div>
     </aside>

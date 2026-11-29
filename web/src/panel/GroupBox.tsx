@@ -33,10 +33,10 @@ export function GroupBox() {
 
   const title = demo ? "Example group" : groupName(rows);
   let status: ReactNode;
-  if (!me) status = <>Only on this device. <button type="button" className="link" onClick={() => openSheet("signin")}>Sign in to keep it</button></>;
+  if (!me) status = demo ? null : <button type="button" className="link" onClick={() => openSheet("signin")}>Sign in to save</button>;
   else if (saving) status = "Saving…";
   else if (groupId) status = <><i className="ok" aria-hidden="true" />Saved</>;
-  else status = demo ? "Change the people to start your own group" : "Saves once two people have a place";
+  else status = null;
 
   return (
     <div className={`gbox${groupId ? " saved" : ""}`} ref={box}>
@@ -45,7 +45,7 @@ export function GroupBox() {
         <span className="gb-name">{title}</span>
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
       </button>
-      <p className="gb-status">{status}</p>
+      {status && <p className="gb-status">{status}</p>}
       {open && <Switcher close={() => setOpen(false)} />}
     </div>
   );
@@ -100,7 +100,7 @@ export function AddSomeone() {
   const [name, setName] = useState("");
   const nameRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (open) nameRef.current?.focus(); }, [open]);
-  if (rows.length >= 6) return <p className="add-full">That's 6 people, the most for one group.</p>;
+  if (rows.length >= 6) return null;
   const choices = friends.filter((f) => !rows.some((r) => r.userId === f.id));
   const done = () => { setOpen(false); setName(""); };
   if (!open)
@@ -125,7 +125,7 @@ export function AddSomeone() {
       </div>
       {me && choices.length > 0 && (
         <>
-          <p className="add-or">or tap a friend</p>
+          <p className="add-or">or</p>
           <div className="add-friends">
             {choices.map((f) => (
               <button key={f.id} type="button" onClick={() => { addPerson(f.name.slice(0, 14), f.home ? { ...f.home, source: "search" } : null, { userId: f.id, source: "friend" }); done(); }}>
@@ -135,10 +135,10 @@ export function AddSomeone() {
           </div>
         </>
       )}
-      <p className="add-or">or let them type it in themselves</p>
+      <p className="add-or">or</p>
       <button type="button" className="add-link" onClick={() => { inviteByLink(); done(); }}>
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M6.5 9.5 9.5 6.5M7 4.5l1-1a3 3 0 0 1 4.5 4.5l-1 1M9 11.5l-1 1A3 3 0 0 1 3.5 8l1-1" /></svg>
-        Copy a link to send them
+        Send them a link
       </button>
     </div>
   );

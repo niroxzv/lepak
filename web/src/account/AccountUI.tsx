@@ -57,13 +57,11 @@ function SignIn() {
   }, [theme]);
   return (
     <>
-      <h2>{note ?? "Sign in to keep your groups"}</h2>
-      <p className="hint">Your groups save on their own, and you can send friends a link to add themselves.</p>
+      <h2>{note ?? "Sign in to save"}</h2>
       <div className="gbtn" ref={box} />
       {err && <p className="hint">{err}</p>}
       <p className="as-guest-row">
         <button type="button" className="as-guest" onClick={continueAsGuest}>Not now</button>
-        <span>Your group stays on this device only.</span>
       </p>
     </>
   );
@@ -110,7 +108,7 @@ export function SignInNudge() {
   if (!checked || me || gone || sheet || demo || phase !== "done") return null;
   return (
     <div className="nudge" role="dialog" aria-label="Save your group">
-      <p><b>Keep this group?</b> Sign in and it saves on its own. Friends can also add themselves with a link.</p>
+      <p><b>Save this group?</b></p>
       <div className="nudge-acts">
         <button type="button" className="primary" onClick={() => { setGone(true); openSheet("signin"); }}>Sign in with Google</button>
         <button type="button" onClick={() => { setGone(true); continueAsGuest(); }}>Not now</button>
