@@ -81,9 +81,11 @@ export function GroupPanel() {
         <div className="rule" role="radiogroup" aria-label="What matters most">
           <button type="button" role="radio" aria-checked={rule === "fair"} onClick={() => setRule("fair")}>
             <b>Fairest</b>
+            <small>Similar trips for all</small>
           </button>
           <button type="button" role="radio" aria-checked={rule === "total"} onClick={() => setRule("total")}>
             <b>Least travel</b>
+            <small>Lowest total time</small>
           </button>
         </div>
       </div>
