@@ -321,6 +321,7 @@ export async function run() {
 export function finishAnimation(runId: number) {
   if (get().runId !== runId || get().phase !== "animating") return;
   set({ phase: "done" });
+  if (get().demo) return; // first visit: just the animation, the spot opens from the headline
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.setTimeout(() => {
     if (get().runId === runId && get().phase === "done") set({ cardOpen: true });
@@ -329,6 +330,10 @@ export function finishAnimation(runId: number) {
 
 export function closeCard() {
   set({ cardOpen: false });
+}
+
+export function openCard() {
+  if (get().result && get().phase === "done") set({ cardOpen: true });
 }
 
 // ---------------------------------------------------------------- share and invite

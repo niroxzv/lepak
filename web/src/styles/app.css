@@ -356,3 +356,22 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 .linkish{appearance:none;background:none;border:0;padding:0;color:var(--muted);font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .linkish:hover{color:var(--ink)}
 .guest-rule{margin:0 0 10px}
+
+/* result card: fewer things at once */
+.chip.see{cursor:pointer;background:var(--btn);color:var(--btn-ink);border-color:var(--btn);font-weight:600}
+.alts summary{list-style:none;cursor:pointer;margin:0 0 4px;font-size:12px;color:var(--muted);padding:4px 0}
+.alts summary::-webkit-details-marker{display:none}
+.alts summary::after{content:"";display:inline-block;width:5px;height:5px;margin:0 0 2px 7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg)}
+.alts[open] summary::after{transform:rotate(225deg);margin-bottom:-1px}
+.alts summary:hover{color:var(--ink)}
+@media (max-width:760px){
+  .card .why,.card .gmap{display:none}
+  .card .top{padding:12px 14px 10px}
+  .card h2{font-size:24px}
+  .stats div{padding:7px 14px}
+  .stats b{font-size:15px}
+  .actions{padding:10px 14px}
+  .alts{padding:0 14px 6px}
+  .fine{padding:0 14px 12px}
+}
+.say .chip.see{pointer-events:auto}

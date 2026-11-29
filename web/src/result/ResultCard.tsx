@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { xyToLonLat } from "@shared/graph-format.ts";
 import { openUrl } from "../lib/google.ts";
 import { mv, toScreen, TOP } from "../map/mapCtl.ts";
-import { closeCard, copyInvite } from "../state/actions.ts";
+import { closeCard, copyInvite, openCard } from "../state/actions.ts";
 import { useStore } from "../state/store.ts";
 import { MapPreview } from "./MapPreview.tsx";
 
@@ -14,6 +14,7 @@ export function Headline() {
   const pct = useStore((s) => s.loadPct);
   const error = useStore((s) => s.error);
   const result = useStore((s) => s.result);
+  const cardOpen = useStore((s) => s.cardOpen);
   let h = "Where should we meet?";
   let c1: ReactNode = null;
   if (phase === "loading") {
@@ -43,6 +44,9 @@ export function Headline() {
       <h1 id="sayh">{h}</h1>
       <div className="chips">
         {c1 && <span className="chip">{c1}</span>}
+        {phase === "done" && result && !cardOpen && (
+          <button type="button" className="chip see" onClick={openCard}>See the spot</button>
+        )}
         {phase === "error" && <button type="button" className="chip retry" onClick={() => location.reload()}>Try again</button>}
       </div>
     </div>
@@ -87,7 +91,10 @@ export function ResultCard() {
         <>
           <div className="top">
             <h2 id="ctitle">{venue?.name ?? r.area}</h2>
-            <p className="sub">{venue ? `${KIND_LABEL[venue.cat] ?? venue.cat} in ${r.area}. ${rule}` : rule}</p>
+            <p className="sub">
+              {venue && `${KIND_LABEL[venue.cat] ?? venue.cat} in ${r.area}. `}
+              <span className="why">{rule}</span>
+            </p>
           </div>
           <div className="stats">
             <div><b>{Math.round(r.longestMin)} min</b>longest trip</div>
@@ -99,8 +106,8 @@ export function ResultCard() {
             <button type="button" onClick={copyInvite}>Share this spot</button>
           </div>
           {r.msg.alternatives.length > 0 && (
-            <div className="alts">
-              <p className="label">Other spots nearby</p>
+            <details className="alts" open={innerWidth > 760}>
+              <summary>{r.msg.alternatives.length} more {r.msg.alternatives.length === 1 ? "spot" : "spots"} nearby</summary>
               <ul>
                 {r.msg.alternatives.map((a) => {
                   const [lon, lat] = xyToLonLat(a.x, a.y);
@@ -114,9 +121,9 @@ export function ResultCard() {
                   );
                 })}
               </ul>
-            </div>
+            </details>
           )}
-          <p className="fine">Drive times (not public transport), no traffic, from OpenStreetMap roads. © OpenStreetMap contributors</p>
+          <p className="fine">Drive times with no traffic, not public transport.</p>
         </>
       )}
     </section>

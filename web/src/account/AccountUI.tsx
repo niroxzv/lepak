@@ -104,8 +104,10 @@ export function SignInNudge() {
   const checked = useAccount((s) => s.checked);
   const sheet = useAccount((s) => s.sheet);
   const phase = useStore((s) => s.phase);
+  const demo = useStore((s) => s.demo);
   const [gone, setGone] = useState(nudgeDone);
-  if (!checked || me || gone || sheet || phase !== "done") return null;
+  // only once they've made the group their own: never over the first example run
+  if (!checked || me || gone || sheet || demo || phase !== "done") return null;
   return (
     <div className="nudge" role="dialog" aria-label="Save your group">
       <p><b>Keep this group?</b> Sign in and it saves on its own. Friends can also add themselves with a link.</p>
