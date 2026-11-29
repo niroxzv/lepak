@@ -29,7 +29,7 @@ export function GroupPanel() {
         </div>
         {demo && (
           <p className="howto">
-            These are example friends. Change each name and tap the area under it to set where they live, then press <b>Find our spot</b>.
+            Example friends. Swap in your own names and places, then press Find our spot.
           </p>
         )}
         <ul className="friends">
