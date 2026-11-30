@@ -13,6 +13,7 @@ import { onRequest as guest } from "../../functions/api/join/[code]/[memberId].t
 import { onRequest as join } from "../../functions/api/join/[code]/index.ts";
 import { onRequest as home } from "../../functions/api/me/home.ts";
 import { onRequest as me } from "../../functions/api/me/index.ts";
+import { resetRateLimits } from "../../functions/_lib/ratelimit.ts";
 import { api, claims, freshEnv, KID, login, newKeyPair, signJwt, stubJwks } from "./auth-helpers.ts";
 
 type DB = ReturnType<typeof freshEnv>["sqlite"];
@@ -204,6 +205,17 @@ describe("CSRF guard and write limits", () => {
     expect(res.status).toBe(429);
     expect(body.error.code).toBe("rate_limited");
     expect(Number(res.headers.get("retry-after"))).toBeGreaterThan(0);
+  });
+
+  it("the write limit holds across isolates (shared in D1)", async () => {
+    const e = { ...env, WRITE_PER_MIN: "3" };
+    const a = await login(e, key, "s1", "Ann"); // 1
+    resetRateLimits(); // each request lands on a fresh isolate
+    expect((await create({ cookie: a.cookie }, e)).res.status).toBe(201); // 2
+    resetRateLimits();
+    expect((await create({ cookie: a.cookie }, e)).res.status).toBe(201); // 3
+    resetRateLimits();
+    expect((await create({ cookie: a.cookie }, e)).res.status).toBe(429);
   });
 
   it("405 for an unsupported method", async () => {

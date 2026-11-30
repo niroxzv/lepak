@@ -1,5 +1,5 @@
 import { errorResponse, type ErrorCode } from "./errors.ts";
-import { hit } from "./ratelimit.ts";
+import { hit, sharedHit } from "./ratelimit.ts";
 import { intEnv, type AuthEnv } from "./types.ts";
 
 /** Thrown inside route handlers; route() turns it into an ApiError response. */
@@ -54,7 +54,7 @@ function cors(req: Request, env: AuthEnv, res: Response, methods: string): Respo
 }
 
 /** CSRF guard (Origin + JSON content type) and the per-client write rate limit. */
-function guardWrite(req: Request, env: AuthEnv): HttpError | null {
+async function guardWrite(req: Request, env: AuthEnv): Promise<HttpError | null> {
   const origin = req.headers.get("origin");
   if (!origin || (origin !== new URL(req.url).origin && !allowedOrigins(env).includes(origin))) {
     return new HttpError(403, "bad_origin", "Cross-site request refused");
@@ -62,7 +62,9 @@ function guardWrite(req: Request, env: AuthEnv): HttpError | null {
   const type = (req.headers.get("content-type") ?? "").split(";")[0]!.trim().toLowerCase();
   if (type !== "application/json") return new HttpError(415, "unsupported_media_type", "Content-Type must be application/json");
   const ip = req.headers.get("cf-connecting-ip") ?? "unknown";
-  const r = hit(`w:${ip}`, intEnv(env.WRITE_PER_MIN, 30));
+  const limit = intEnv(env.WRITE_PER_MIN, 30);
+  let r = hit(`w:${ip}`, limit);
+  if (r.ok) r = await sharedHit(env.DB, `w:${ip}`, limit);
   if (!r.ok) return new HttpError(429, "rate_limited", "Too many changes, try again shortly", { "retry-after": String(r.retryAfterS) });
   return null;
 }
@@ -78,7 +80,7 @@ export function route(handlers: Partial<Record<Method, Handler>>): PagesFunction
     if (!h) return done(errorResponse(405, "method_not_allowed", `${methods} only`, { allow: methods }));
     try {
       if (WRITES.has(request.method)) {
-        const g = guardWrite(request, env);
+        const g = await guardWrite(request, env);
         if (g) throw g;
       }
       return done(await h(ctx));

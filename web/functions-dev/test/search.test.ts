@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ApiError, HealthResponse, SearchResponse } from "../../../shared/api.ts";
 import { onRequest as health } from "../../functions/api/health.ts";
 import { onRequest as search } from "../../functions/api/search.ts";
+import { resetRateLimits } from "../../functions/_lib/ratelimit.ts";
+import { createD1 } from "./d1-shim.ts";
 import { CREDS, call, json, mockFetch, reset, row, searchBody, tokenOk } from "./helpers.ts";
 
 let cacheStore: Map<string, Response>;
@@ -300,5 +302,20 @@ describe("/api/health", () => {
   it("treats an empty password as no credentials", async () => {
     const { res } = await call(health, "/api/health", { ONEMAP_EMAIL: "a@b.invalid", ONEMAP_PASSWORD: "" });
     expect(((await res.json()) as HealthResponse).onemap).toBe("no_credentials");
+  });
+
+  describe("shared limit (D1)", () => {
+    it("cache-busting searches can't slip past by landing on fresh isolates", async () => {
+      mockFetch({ token: () => tokenOk("T1"), search: () => searchBody([row()]) });
+      const env = { ...CREDS, DB: createD1().DB, RATE_PER_MIN: "2" };
+      for (const q of ["aa1", "bb2"]) {
+        resetRateLimits();
+        expect((await get(q, env)).res.status).toBe(200);
+      }
+      resetRateLimits();
+      expect((await get("cc3", env)).res.status).toBe(429);
+      resetRateLimits();
+      expect((await get("aa1", env)).res.status).toBe(200); // cache hits cost no quota
+    });
   });
 });

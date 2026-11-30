@@ -4,12 +4,12 @@ import { preflight, withCors } from "../_lib/cors.ts";
 import { errorResponse } from "../_lib/errors.ts";
 import { normaliseHit, normaliseQuery } from "../_lib/normalise.ts";
 import { hasCredentials, NoCredentialsError, oneMapSearch, UpstreamError } from "../_lib/onemap.ts";
-import { hit } from "../_lib/ratelimit.ts";
+import { hit, sharedHit } from "../_lib/ratelimit.ts";
 import { intEnv, type Env } from "../_lib/types.ts";
 
 const MAX_PAGE = 50;
 
-export const onRequest: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
+export const onRequest: PagesFunction<Env & { DB?: D1Database }> = async ({ request, env, waitUntil }) => {
   const done = (r: Response) => withCors(request, env, r);
   if (request.method === "OPTIONS") return preflight(request, env);
   if (request.method !== "GET" && request.method !== "HEAD") {
@@ -39,7 +39,12 @@ export const onRequest: PagesFunction<Env> = async ({ request, env, waitUntil })
 
     // 4. upstream, guarded by the global limit that protects OneMap's quota
     if (!hasCredentials(env)) return done(errorResponse(503, "no_credentials", "Address search is not configured"));
-    const global = hit("global", intEnv(env.GLOBAL_PER_MIN, 200));
+    // Cache misses cost OneMap quota, so they are also counted in D1, shared by every isolate:
+    // random queries can't skip the cache to burn the quota and take search down for everyone.
+    const globalLimit = intEnv(env.GLOBAL_PER_MIN, 200);
+    let global = hit("global", globalLimit);
+    if (global.ok) global = await sharedHit(env.DB, `s:${ip}`, intEnv(env.RATE_PER_MIN, 30));
+    if (global.ok) global = await sharedHit(env.DB, "s:global", globalLimit);
     if (!global.ok) return done(rateLimited(global.retryAfterS));
 
     const body = await oneMapSearch(env, q, page);
