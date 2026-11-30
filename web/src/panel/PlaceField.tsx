@@ -26,9 +26,20 @@ export function PlaceField({ friend, onPick, onPin, empty = "Choose a place", st
   const places = useStore((s) => s.data?.places);
   const address = useStore((s) => s.address);
   const input = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (open) input.current?.focus();
+    if (!open) return;
+    input.current?.focus();
+    // Tap anywhere else: back to the plain field
+    const away = (e: PointerEvent) => {
+      if (box.current && !box.current.contains(e.target as Node)) {
+        setOpen(false);
+        setQ("");
+      }
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
   }, [open]);
 
   // OneMap search: 3+ characters or a 6-digit postal code, 300 ms debounce, stale requests aborted
@@ -119,7 +130,7 @@ export function PlaceField({ friend, onPick, onPin, empty = "Choose a place", st
 
   return (
     <>
-      <button
+      {!open && <button
         type="button"
         className={`place${friend.place ? "" : " empty"}`}
         aria-expanded={open}
@@ -130,13 +141,13 @@ export function PlaceField({ friend, onPick, onPin, empty = "Choose a place", st
         }}
       >
         {friend.place?.label ?? empty}
-      </button>
+      </button>}
       {open && (
-        <div className="pf" style={{ gridColumn: "1 / -1" }}>
+        <div className="pf" ref={box} style={{ gridColumn: "1 / -1" }}>
           <input
             ref={input}
             value={q}
-            placeholder={address === "off" ? "Search areas" : "Area, postal code or address"}
+            placeholder={friend.place?.label ?? (address === "off" ? "Search areas" : "Area, postal code or address")}
             aria-label={`Search a place for ${friend.name}`}
             role="combobox"
             aria-expanded="true"

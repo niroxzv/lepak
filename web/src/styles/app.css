@@ -387,3 +387,12 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 [data-theme=light]{color-scheme:light}
 input{caret-color:var(--ink)}
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 40px var(--surface-2) inset;transition:background-color 9999s}
+
+/* search opens in place of the field */
+.pf{margin-top:2px}
+.add-place .pf{margin-top:0;border-radius:4px}
+.add-place .pf input{height:34px;padding:0 10px}
+.pf input,.friend .pf input{width:100%;max-width:none;box-sizing:border-box;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}
+.pf input:focus-visible,.friend .pf input:focus-visible{outline:none;box-shadow:none}
+.pf:focus-within{border-color:var(--muted)}
+@media (max-width:760px){.add-place .pf input{height:42px}}

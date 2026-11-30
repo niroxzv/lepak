@@ -1,6 +1,6 @@
 import type { BasemapFile } from "@shared/data-files.ts";
 import type { Roads } from "@shared/graph-format.ts";
-import { SEG_ID_MASK } from "@shared/graph-format.ts";
+import { SEG_DIR_BIT, SEG_ID_MASK } from "@shared/graph-format.ts";
 import type { SearchEvents } from "@shared/protocol.ts";
 import { ROAD_GROUPS } from "../theme/mapTheme.ts";
 
@@ -184,15 +184,20 @@ function segScreenPts(roads: Roads, seg: number, v: View): number[] {
   return out;
 }
 
-/** Shift a polyline sideways by `off` px using per-vertex normals (clamped at sharp corners). */
-function offsetPts(pts: number[], off: number): number[] {
-  if (off === 0) return pts;
+/**
+ * Shift a polyline sideways, each vertex by its own amount (px, + = left of travel), using mitred normals
+ * (clamped at sharp corners). A change of amount between two vertices becomes a short diagonal: a lane change.
+ */
+function offsetVar(pts: number[], offs: number[]): number[] {
   const n = pts.length / 2, out: number[] = [];
+  if (n < 2) return pts.slice();
   const nrm = (i: number): [number, number] => {
     const dx = pts[2 * i + 2]! - pts[2 * i]!, dy = pts[2 * i + 3]! - pts[2 * i + 1]!, L = Math.hypot(dx, dy) || 1;
-    return [-dy / L, dx / L];
+    return [dy / L, -dx / L]; // left of travel on a y-down canvas
   };
   for (let i = 0; i < n; i++) {
+    const off = offs[i]!;
+    if (off === 0) { out.push(pts[2 * i]!, pts[2 * i + 1]!); continue; }
     const a = i > 0 ? nrm(i - 1) : nrm(0), b = i < n - 1 ? nrm(i) : nrm(n - 2);
     let nx = a[0] + b[0], ny = a[1] + b[1];
     const L = Math.hypot(nx, ny) || 1;
@@ -213,7 +218,10 @@ function poly(g: CanvasRenderingContext2D, pts: number[]) {
 
 /**
  * Routes that share a road are drawn side by side (like lines on a transit map), so none hides another.
- * Halo pass first, then one colour pass per friend. `frac` (0..1) draws only the first part of every trip.
+ * Each trip is one continuous line in travel order, and each friend keeps the same lane on a shared stretch:
+ * lanes are ranked by friend number and measured from the travel direction of the lowest-numbered friend on
+ * that road, so lines never swap sides from one road piece to the next. Halo pass first, then colours.
+ * `frac` (0..1) draws only the first part of every trip.
  */
 export function strokeRoutes(
   g: CanvasRenderingContext2D,
@@ -226,37 +234,57 @@ export function strokeRoutes(
   haloCol: string,
   frac: number,
 ) {
-  const use = new Map<number, number[]>();
+  // who uses each road piece, and which way the lowest-numbered of them drives it
+  const use = new Map<number, { users: number[]; rev: boolean }>();
   for (const t of trips) {
     for (let k = 0; k < t.segs.length; k++) {
-      const id = t.segs[k]! & SEG_ID_MASK;
+      const s = t.segs[k]! >>> 0, id = s & SEG_ID_MASK, rev = (s & SEG_DIR_BIT) !== 0;
       const u = use.get(id);
-      if (!u) use.set(id, [t.friend]);
-      else if (!u.includes(t.friend)) u.push(t.friend);
+      if (!u) use.set(id, { users: [t.friend], rev });
+      else if (!u.users.includes(t.friend)) {
+        u.users.push(t.friend);
+        if (t.friend < Math.min(...u.users.slice(0, -1))) u.rev = rev;
+      }
     }
   }
-  const part: { friend: number; id: number; users: number[] }[] = [];
+  for (const u of use.values()) u.users.sort((a, b) => a - b);
+
+  const lines: { friend: number; pts: number[] }[] = [];
   for (const t of trips) {
     const upto = Math.min(t.segs.length, Math.max(1, Math.ceil(t.segs.length * frac)));
+    const pts: number[] = [], offs: number[] = [];
     for (let k = 0; k < upto; k++) {
-      const id = t.segs[k]! & SEG_ID_MASK;
-      part.push({ friend: t.friend, id, users: use.get(id)! });
+      const s = t.segs[k]! >>> 0, id = s & SEG_ID_MASK, rev = (s & SEG_DIR_BIT) !== 0;
+      const u = use.get(id)!;
+      const lane = (u.users.indexOf(t.friend) - (u.users.length - 1) / 2) * lw;
+      const off = rev === u.rev ? lane : -lane; // same side of the road as the reference driver
+      let sp = segScreenPts(roads, id, v);
+      if (rev) {
+        const r: number[] = [];
+        for (let i = sp.length - 2; i >= 0; i -= 2) r.push(sp[i]!, sp[i + 1]!);
+        sp = r;
+      }
+      for (let i = 0; i < sp.length; i += 2) {
+        // the shared joint vertex: keep one copy, it takes the new piece's lane
+        if (i === 0 && pts.length && Math.abs(pts[pts.length - 2]! - sp[0]!) < 0.01 && Math.abs(pts[pts.length - 1]! - sp[1]!) < 0.01) {
+          offs[offs.length - 1] = off;
+          continue;
+        }
+        pts.push(sp[i]!, sp[i + 1]!);
+        offs.push(off);
+      }
     }
+    if (pts.length >= 4) lines.push({ friend: t.friend, pts: offsetVar(pts, offs) });
   }
   g.lineCap = "round";
   g.lineJoin = "round";
   g.strokeStyle = haloCol;
-  const done = new Set<number>();
-  for (const p of part) {
-    if (done.has(p.id)) continue;
-    done.add(p.id);
-    g.lineWidth = p.users.length * lw + haloW;
-    poly(g, segScreenPts(roads, p.id, v));
-  }
-  for (const p of part) {
-    g.strokeStyle = colors[p.friend]!;
-    g.lineWidth = lw;
-    poly(g, offsetPts(segScreenPts(roads, p.id, v), (p.users.indexOf(p.friend) - (p.users.length - 1) / 2) * lw));
+  g.lineWidth = lw + haloW;
+  for (const l of lines) poly(g, l.pts);
+  g.lineWidth = lw;
+  for (const l of lines) {
+    g.strokeStyle = colors[l.friend]!;
+    poly(g, l.pts);
   }
 }
 
