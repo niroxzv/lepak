@@ -1,5 +1,5 @@
 import { VENUE_CATEGORIES } from "@shared/data-files.ts";
-import { removeFriend, renameFriend, run, setRule, startPlacing, stopPlacing, toggleKind } from "../state/actions.ts";
+import { clearFriends, removeFriend, renameFriend, run, setRule, startPlacing, stopPlacing, toggleKind } from "../state/actions.ts";
 import { useStore } from "../state/store.ts";
 import { PALETTE } from "../theme/mapTheme.ts";
 import { KIND_LABEL } from "../result/ResultCard.tsx";
@@ -25,6 +25,7 @@ export function GroupPanel() {
           <h2>
             Friend locations<span className="n">{friends.length} of 6</span>
           </h2>
+          {friends.length > 0 && <button type="button" className="linkish clear" onClick={clearFriends}>Clear</button>}
         </div>
         <ul className="friends">
           {friends.map((f, i) => (
@@ -38,7 +39,7 @@ export function GroupPanel() {
                   </>
                 ) : (
                   <>
-                    <input aria-label={`Friend ${i + 1} name`} value={f.name} maxLength={14} onChange={(e) => renameFriend(f.id, e.target.value)} onBlur={(e) => { if (!e.target.value.trim()) renameFriend(f.id, "Friend"); }} />
+                    <input aria-label={`Friend ${i + 1} name`} autoComplete="off" value={f.name} maxLength={14} onChange={(e) => renameFriend(f.id, e.target.value)} onBlur={(e) => { if (!e.target.value.trim()) renameFriend(f.id, "Friend"); }} />
                     <PlaceField friend={f} empty={f.source === "owner" ? "Where do you live?" : "Where do they live?"} />
                   </>
                 )}
@@ -55,7 +56,7 @@ export function GroupPanel() {
                   >
                     <svg width="14" height="14" viewBox="0 0 16 16"><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="8" cy="6.5" r="1.8" fill="currentColor" /></svg>
                   </button>}
-                  <button className="icon remove" type="button" aria-label={`Remove ${f.name}`} title="Remove" disabled={friends.length <= 2} onClick={() => removeFriend(f.id)}>
+                  <button className="icon remove" type="button" aria-label={`Remove ${f.name}`} title="Remove" onClick={() => removeFriend(f.id)}>
                     <svg width="14" height="14" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
                   </button>
                 </div>
@@ -90,9 +91,10 @@ export function GroupPanel() {
         </div>
       </div>
       <div className="sec">
-        <button className="go" type="button" disabled={busy} onClick={() => void run()}>
+        <button className="go" type="button" disabled={busy || friends.length < 2} onClick={() => void run()}>
           Find our spot
         </button>
+        {friends.length < 2 && <p className="hint need2">Add at least 2 people</p>}
       </div>
     </aside>
   );

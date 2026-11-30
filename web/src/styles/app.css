@@ -375,3 +375,15 @@ html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
   .fine{padding:0 14px 12px}
 }
 .say .chip.see{pointer-events:auto}
+
+/* clean slate, pin drop, need two */
+.sec-head .clear{font-size:12.5px}
+.pf-pin{display:flex;align-items:center;gap:7px;width:100%;padding:9px 10px;border:0;border-bottom:1px solid var(--line);background:none;font-size:13.5px;font-weight:600;cursor:pointer;text-align:left}
+.pf-pin:hover{background:var(--surface)}
+.need2{margin:8px 0 0;text-align:center}
+
+/* typed text stays the theme's ink, also when the browser autofills */
+[data-theme=dark]{color-scheme:dark}
+[data-theme=light]{color-scheme:light}
+input{caret-color:var(--ink)}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus{-webkit-text-fill-color:var(--ink);-webkit-box-shadow:0 0 0 40px var(--surface-2) inset;transition:background-color 9999s}

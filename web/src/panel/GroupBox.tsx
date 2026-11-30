@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { GroupSummary } from "@shared/api.ts";
 import { groupName, inviteByLink, newGroup, openGroup, openSheet, removeSavedGroup, useAccount } from "../account/account.ts";
 import { listGroups } from "../account/api.ts";
-import { addPerson, makeFriend, replaceGroup } from "../state/actions.ts";
+import { addPerson, makeFriend, replaceGroup, startPlacing } from "../state/actions.ts";
 import { useStore } from "../state/store.ts";
 import { PlaceField } from "./PlaceField.tsx";
 
@@ -115,12 +115,19 @@ export function AddSomeone() {
         <b>Add someone</b>
         <button type="button" className="icon" aria-label="Close" onClick={done}>{CROSS}</button>
       </div>
-      <input ref={nameRef} className="add-name" placeholder="Their name" maxLength={14} value={name} onChange={(e) => setName(e.target.value)} aria-label="Their name" />
+      <input ref={nameRef} className="add-name" autoComplete="off" placeholder="Their name" maxLength={14} value={name} onChange={(e) => setName(e.target.value)} aria-label="Their name" />
       <div className="add-place">
         <PlaceField
           friend={{ id: "new", name: name || "them", place: null }}
           empty="Where do they live?"
           onPick={(p) => { addPerson(name.trim() || "Friend", p); done(); return true; }}
+          onPin={() => {
+            const before = useStore.getState().friends.length;
+            addPerson(name.trim() || "Friend", null);
+            const added = useStore.getState().friends;
+            done();
+            if (added.length > before) startPlacing(added[added.length - 1]!.id);
+          }}
         />
       </div>
       {me && choices.length > 0 && (

@@ -65,7 +65,7 @@ function loadSaved(): { rule: "fair" | "total"; kinds: VenueCategory[]; friends:
     const raw = localStorage.getItem("lepak-group");
     if (!raw) return null;
     const p = JSON.parse(raw) as { rule?: string; kinds?: unknown; friends?: { name?: unknown; place?: PlaceRef | null; userId?: unknown }[] };
-    if (!Array.isArray(p.friends) || p.friends.length < 2 || p.friends.length > 6) return null;
+    if (!Array.isArray(p.friends) || p.friends.length > 6) return null;
     const friends = p.friends.map((f) => mk(String(f.name ?? "Friend").slice(0, 14), f.place && Number.isFinite(f.place.lat) && Number.isFinite(f.place.lon) ? f.place : null, typeof f.userId === "string" ? { userId: f.userId } : {}));
     const kinds = Array.isArray(p.kinds) ? (p.kinds.filter((k) => (VENUE_CATEGORIES as readonly string[]).includes(k as string)) as VenueCategory[]) : get().kinds;
     return { rule: p.rule === "total" ? "total" : "fair", kinds, friends };
@@ -174,19 +174,23 @@ export function addPerson(name: string, place: PlaceRef | null, extra: Partial<F
   edit({ friends: [...s.friends, mk(name, place, extra)] });
 }
 
-/** Swap in a whole group (a saved group, a refetch with new guests). Rows always number 2..6. */
+/** Swap in a whole group (a saved group, a refetch with new guests). 0..6 rows. */
 export function replaceGroup(friends: Friend[], kinds?: VenueCategory[]) {
   if (get().placingFriendId) stopPlacing();
   const rows = friends.slice(0, 6);
-  while (rows.length < 2) rows.push(mk("Friend", null));
   edit({ friends: rows, ...(kinds ? { kinds } : {}) });
 }
 
 export function removeFriend(id: string) {
   const s = get();
-  if (s.friends.length <= 2) return;
   if (s.placingFriendId === id) stopPlacing();
   edit({ friends: s.friends.filter((f) => f.id !== id) });
+}
+
+/** Everyone out: a clean slate. */
+export function clearFriends() {
+  if (get().placingFriendId) stopPlacing();
+  edit({ friends: [] });
 }
 
 export function setRule(rule: "fair" | "total") {
@@ -273,6 +277,7 @@ export async function run() {
   if (s0.placingFriendId) stopPlacing();
   resetResult();
   const token = runToken;
+  if (get().friends.length < 2) return;
   const missing = get().friends.find((f) => !f.place);
   if (missing) {
     toast(missing.source === "owner" ? "Choose where you live first" : `Choose where ${missing.name} lives`);
