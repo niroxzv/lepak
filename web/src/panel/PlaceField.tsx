@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { AddressHit } from "@shared/api.ts";
 import { xyToLonLat } from "@shared/graph-format.ts";
 import { ApiFailure, searchAddress } from "../lib/api.ts";
-import { setFriendPlace, startPlacing } from "../state/actions.ts";
+import { setFriendPlace } from "../state/actions.ts";
 import { useStore } from "../state/store.ts";
 import type { PlaceRef } from "../state/store.ts";
 
@@ -14,9 +14,7 @@ type Target = { id: string; name: string; place: { label: string } | null };
  * The muted line under a friend's name. Click: an inline combobox with local areas and OneMap addresses.
  * Default: the place is snapped and stored on the friend. `onPick` replaces that (home, guest page); return true to close.
  */
-export function PlaceField({ friend, onPick, onPin, empty = "Choose a place", startOpen = false }: { friend: Target; onPick?: (p: PlaceRef) => boolean | Promise<boolean>; onPin?: () => void; empty?: string; startOpen?: boolean }) {
-  // Drop a pin on the map instead of searching: a friend's row by default, or whatever the caller wants.
-  const pin = onPin ?? (onPick ? undefined : () => startPlacing(friend.id));
+export function PlaceField({ friend, onPick, empty = "Choose a place", startOpen = false }: { friend: Target; onPick?: (p: PlaceRef) => boolean | Promise<boolean>; empty?: string; startOpen?: boolean }) {
   const [open, setOpen] = useState(startOpen);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<AddressHit[]>([]);
@@ -160,12 +158,6 @@ export function PlaceField({ friend, onPick, onPin, empty = "Choose a place", st
             autoComplete="off"
             spellCheck={false}
           />
-          {pin && (
-            <button type="button" className="pf-pin" onClick={() => { setOpen(false); setQ(""); pin(); }}>
-              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="8" cy="6.5" r="1.8" fill="currentColor" /></svg>
-              Drop a pin on the map
-            </button>
-          )}
           <ul id={`pf-${friend.id}`} role="listbox">
             {addrRows.length > 0 && <li className="grp" role="presentation">Addresses</li>}
             {addrRows.map((r, i) => (

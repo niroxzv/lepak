@@ -117,18 +117,28 @@ export function AddSomeone() {
       </div>
       <input ref={nameRef} className="add-name" autoComplete="off" placeholder="Their name" maxLength={14} value={name} onChange={(e) => setName(e.target.value)} aria-label="Their name" />
       <div className="add-place">
+        <div className="add-place-f">
         <PlaceField
           friend={{ id: "new", name: name || "them", place: null }}
           empty="Where do they live?"
           onPick={(p) => { addPerson(name.trim() || "Friend", p); done(); return true; }}
-          onPin={() => {
+        />
+        </div>
+        <button
+          type="button"
+          className="icon pick add-pin"
+          aria-label="Pick where they live on the map"
+          title="Pick on map"
+          onClick={() => {
             const before = useStore.getState().friends.length;
             addPerson(name.trim() || "Friend", null);
             const added = useStore.getState().friends;
             done();
             if (added.length > before) startPlacing(added[added.length - 1]!.id);
           }}
-        />
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 15s5-4.6 5-8.5A5 5 0 0 0 3 6.5C3 10.4 8 15 8 15Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="8" cy="6.5" r="1.8" fill="currentColor" /></svg>
+        </button>
       </div>
       {me && choices.length > 0 && (
         <>
