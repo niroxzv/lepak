@@ -1,5 +1,6 @@
 import { cacheGet, cachePut } from "./cache.ts";
 import { b64urlDecode } from "./ids.ts";
+import { INVISIBLE } from "./validate.ts";
 
 /** Verifies Google Identity Services ID tokens (RS256 JWTs) with WebCrypto. No client secret involved. */
 const JWKS_URL = "https://www.googleapis.com/oauth2/v3/certs";
@@ -140,7 +141,7 @@ export async function verifyGoogleIdToken(token: unknown, clientId: string, nowM
   if (typeof claims.email !== "string" || !claims.email) throw new InvalidToken("no email");
 
   const rawName = typeof claims.name === "string" ? claims.name : typeof claims.given_name === "string" ? claims.given_name : "";
-  const name = [...rawName.replace(/[\u0000-\u001f\u007f]/g, "").replace(/\s+/g, " ").trim()].slice(0, 60).join("") || "Lepak user";
+  const name = [...rawName.replace(/[\u0000-\u001f\u007f]/g, "").replace(INVISIBLE, "").replace(/\s+/g, " ").trim()].slice(0, 60).join("") || "Lepak user";
   const pic = typeof claims.picture === "string" && claims.picture.startsWith("https://") && claims.picture.length <= 500 ? claims.picture : null;
   return { sub: claims.sub, email: claims.email, name, picture: pic };
 }

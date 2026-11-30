@@ -14,6 +14,7 @@ import { onRequest as join } from "../../functions/api/join/[code]/index.ts";
 import { onRequest as home } from "../../functions/api/me/home.ts";
 import { onRequest as me } from "../../functions/api/me/index.ts";
 import { resetRateLimits } from "../../functions/_lib/ratelimit.ts";
+import { text } from "../../functions/_lib/validate.ts";
 import { api, claims, freshEnv, KID, login, newKeyPair, signJwt, stubJwks } from "./auth-helpers.ts";
 
 type DB = ReturnType<typeof freshEnv>["sqlite"];
@@ -474,3 +475,12 @@ describe("friends", () => {
   });
 });
 
+
+describe("names can't be invisible or flipped", () => {
+  it("strips direction overrides and zero-width characters", () => {
+    expect(text("\u202eevil", "name", 14)).toBe("evil");
+    expect(text("A\u200bnn\ufeff", "name", 14)).toBe("Ann");
+    expect(() => text("\u200b\u200b", "name", 14)).toThrow();
+    expect(text("👨‍👩‍👧 fam", "name", 14)).toBe("👨‍👩‍👧 fam"); // emoji joiners stay
+  });
+});
