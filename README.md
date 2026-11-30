@@ -114,6 +114,58 @@ functions-dev/node_modules/.bin/wrangler pages deploy dist --project-name lepak
 
 Set `ONEMAP_EMAIL` and `ONEMAP_PASSWORD` as secrets in the Cloudflare dashboard. Other settings are in `web/wrangler.toml`.
 
+Database changes are in `web/migrations`. Apply new ones before deploying:
+
+```sh
+cd web && functions-dev/node_modules/.bin/wrangler d1 migrations apply lepak-db --remote
+```
+
+## Security
+
+**Sign-in and sessions**
+- Sign-in is Google only. The server checks each Google token's signature, issuer, audience and expiry before trusting it.
+- The session cookie is `HttpOnly`, `Secure` and `SameSite=Lax`. The database keeps only a SHA-256 hash of each session token, never the token itself.
+
+**Requests**
+- Every change must come from the site's own origin with a JSON body, which blocks cross-site request forgery.
+- Bodies over 16 KB are refused.
+
+**Who sees what**
+- Only the owner can see or change a group. Anyone else gets a plain 404, so they can't even tell it exists.
+- Guests get a private member token, which lets them change only their own entry. Making a new invite link cuts off the old one.
+- Before joining, an invite link shows names only. Places are shown only to people who joined.
+- Friends see your name, picture and home, never your email.
+
+**Input**
+- Names, labels, places and meeting types are all checked on the server.
+- Locations must be inside Singapore.
+- Invisible and text-direction characters are stripped from names, so a name can't be blank or flipped.
+
+**Rate limits**
+- Each IP address may make 30 changes and 30 address searches a minute.
+- The counts live in the database, so they hold across all of Cloudflare's servers.
+- Searches that would call OneMap are also capped site-wide, so random searches can't skip the cache and use up the OneMap quota.
+
+**Browser headers** (`web/public/_headers`)
+- A Content-Security-Policy lets the page load scripts only from the site itself and Google sign-in.
+- The site can't be put inside a frame on another site.
+- HSTS, `nosniff`, a strict referrer policy and a Permissions-Policy with no camera, microphone or location.
+
+**Secrets**
+- The OneMap login is kept only in Cloudflare's encrypted secrets and local `.dev.vars`, which is git-ignored.
+- The Google client ID and database ID in `wrangler.toml` are meant to be public. Neither one gives access on its own.
+
+**Tested**
+- The live site took a few thousand requests at up to about 1,500 a second, with no errors, and the rate limits held.
+- On a local copy, two test accounts tried 34 attacks on each other's data, such as reading, editing or taking over groups, guest links and friends. All were blocked.
+- Fuzzing covered bad input like NaN, huge numbers, places outside Singapore, `__proto__`, oversized text and control characters.
+- `npm audit` reports no known vulnerabilities.
+
+**Known limits**
+- Each limit resets every minute, so a short burst right at the change of a minute can get about twice the limit through.
+- On Cloudflare's free plan, a flood from many addresses can use up the daily request allowance. Moving to a custom domain lets Cloudflare's firewall rules stop that.
+- Friends can see your home. Accept friend codes only from people you know.
+
 ## Data and credits
 
 - Roads, places and map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, under the [ODbL](https://opendatacommons.org/licenses/odbl/).
