@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "../state/store.ts";
+import { isLoadRun } from "../state/actions.ts";
 import { doDeleteAccount, doSignOut, handleCredential, openSheet, useAccount } from "./account.ts";
 import { renderGoogleButton } from "./google.ts";
 
@@ -103,9 +104,10 @@ export function SignInNudge() {
   const sheet = useAccount((s) => s.sheet);
   const phase = useStore((s) => s.phase);
   const demo = useStore((s) => s.demo);
+  const loadRun = useStore((s) => isLoadRun(s.runId));
   const [gone, setGone] = useState(nudgeDone);
   // only once they've made the group their own: never over the first example run
-  if (!checked || me || gone || sheet || demo || phase !== "done") return null;
+  if (!checked || me || gone || sheet || demo || loadRun || phase !== "done") return null;
   return (
     <div className="nudge" role="dialog" aria-label="Save your group">
       <p><b>Save this group?</b></p>

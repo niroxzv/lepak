@@ -75,6 +75,11 @@ function loadSaved(): { rule: "fair" | "total"; kinds: VenueCategory[]; friends:
 }
 
 // ---------------------------------------------------------------- startup
+// A saved group's run on page load: just the animation, like the example (no card popping up).
+let quiet = false;
+let quietRun = -1;
+export const isLoadRun = (runId: number) => runId === quietRun;
+
 export async function init(opts: { guest?: boolean } = {}) {
   const hashGroup = opts.guest ? null : decodeGroup(location.hash);
   const saved = loadSaved();
@@ -84,9 +89,13 @@ export async function init(opts: { guest?: boolean } = {}) {
     auto = true;
   } else if (opts.guest) {
     // guest page: map only, no rows
-  } else if (saved) {
+  } else if (saved && saved.friends.length >= 2 && saved.friends.every((f) => f.place)) {
+    // a saved group that can run: open on its own result, animation included
     set({ rule: saved.rule, kinds: saved.kinds, friends: saved.friends });
+    auto = true;
+    quiet = true;
   } else {
+    // first visit, or a saved group too small to run: the example animation
     set({ friends: DEMO.map(([n, p]) => mk(n, p)), demo: true });
     auto = true;
   }
@@ -111,7 +120,10 @@ export async function init(opts: { guest?: boolean } = {}) {
       const token = runToken;
       window.setTimeout(() => {
         // skip if the user already started something (a run, a reset, or picking a place on the map)
-        if (token === runToken && !get().placingFriendId) void run();
+        if (token === runToken && !get().placingFriendId) {
+          if (quiet) quietRun = get().runId + 1;
+          void run();
+        }
       }, reduced ? 0 : 700);
     }
   } catch (e) {
@@ -326,7 +338,7 @@ export async function run() {
 export function finishAnimation(runId: number) {
   if (get().runId !== runId || get().phase !== "animating") return;
   set({ phase: "done" });
-  if (get().demo) return; // first visit: just the animation, the spot opens from the headline
+  if (get().demo || runId === quietRun) return; // page load: just the animation, the spot opens from the headline
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.setTimeout(() => {
     if (get().runId === runId && get().phase === "done") set({ cardOpen: true });
